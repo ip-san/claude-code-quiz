@@ -27,3 +27,13 @@
 - key-034（keybindings.json 配列形式）: keybindings.md で配列形式フォーマット確認済み。偽陽性
 - key-052（/tui fullscreen が主推奨、CLAUDE_CODE_NO_FLICKER=1 は等価）: fullscreen.md L11 "equivalent" を確認。偽陽性
 - key-054（CLAUDE_CODE_SCROLL_SPEED 1〜20、vim=3）: fullscreen.md L61 で確認済み。偽陽性
+
+## 2026-12-14 判定層レビュー（docs から記述が消えた問題）
+
+- docs から文言が消えただけの問題は critical にしない。正解が依然として最良の選択肢なら major とし、消えた文言が「正解選択肢・問題文・wrongFeedback・ダイアグラム」のどこに残っているかを全部洗う（下位検証は解説だけを指摘しがち）。
+- `sandbox-reference#protected-paths` は他ページからリンクされているが見出しスラッグではない。リントは見出しから生成するので `#configuration-files-that-sandboxed-writes-can-fail-on` を使う。
+- sandbox の保護パスは現行「can fail」「edit outside Claude Code」。`allowWrite` / `Edit` で免除不可、`filesystem.disabled` が唯一、という断定は現行 docs に無い。
+- MCP の `still retrying` 通知文は現行 docs に無い。`/mcp` の `retrying` 表示で説明する。
+- Fast モード初回有効化は「cache write at fast mode pricing」（旧: uncached input price）。
+- claude-code-on-the-web から `/tasks` + `t` のテレポートは削除（2026-12-14 時点で errors.md にも `/tasks` の記述は無い）。現行の取り込みは `claude --teleport` / `/teleport`。「できない」とも書かない。
+- desktop の Dispatch は retired。Desktop では `Shift+Tab` でモードが切り替わらず `Cmd+Shift+M`（desktop#keyboard-shortcuts）。

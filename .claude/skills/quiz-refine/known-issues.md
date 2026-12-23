@@ -1128,3 +1128,70 @@ doc 全面更新（45ページ）で 810 問全件が target 化、pre-lint で 
 - **根拠が 1 文だけの問題は、誤答をその 1 文の範囲で否定する**: ext-288（`claude -p` では MCP リソースのメンションがプレーンテキストのまま）は mcp.md の 1 文が根拠。「`--mcp-config` を使ったときだけ」という条件付きの誤答は docs が直接否定していないので、wrongFeedback を「docs は条件を付けずに説明しており、指定方法で変わるという記述はない」に寄せた
 - 見送った候補: mod の `tool.judge` / `tool.run` / `session.stop`（表に 1 行ずつしかなく暗記になる）、`loginExpiresAt`（行動を問うと ses-308 と重なる）、ステータスラインの最大幅（細かい数値）
 - 持ち越し候補はこれで消化した。次回は docs 差分から拾う
+
+
+## 2026-11-25 quality-loop 第43回
+
+- docs 差分 101 ページ・正規化後約 2,000 行（新規ページなし）。差分 6 群の判定層 6 体（Fable）で、27 問修正、4 問作り直し、10 問追加（1229 → 1239 問）: ses-310〜313、skill-103〜104、cmd-153〜155、bp-144
+- **旧 Claude Code in Slack は廃止**（slack.md は廃止告知とプラン別の代替案内だけ）。Team・Enterprise は Claude Tag と移行ガイド、Pro・Max・Ultra は Projects かクラウドセッション。未接続のワークスペースでは `@Claude` が「Claude Tag 用にセットアップされていない」と返す。ext-204 を廃止告知の問題に書き換え、ext-202 の旧版の記述を差し替えた
+- **根拠がページごと消えた問題は ID を残して別題材に作り直す**: ext-125 / ext-141 / ext-142 / ext-143（ルーティングモード、`/invite @Claude`、DM 不可など）は、同じカテゴリの新規候補（`claude plugin eval` の `--disallow-tools`、`$.theme.set` は全体を置換、テーマの音はユーザーがオンにする、`Skill(mcp__<server>__*)` の deny ルール）に差し替えた。同じ 3 文を根拠に廃止告知の問題を何問も作らない
+- **繰り返しタスクの期限は 30 日**（v2.1.330 以降。それより前は 7 日。cmd-086、cmd-087、cmd-140）
+- **スキルの `model` は `/name` で実行したターンだけに適用**（Claude が実行したときはセッションのモデルのまま。skill-057、skill-014）。プロンプトキャッシュ側も「`model` の値が適用されるターン」だけがモデル切替（ses-190 は wrongFeedback・解説・図の 3 か所）
+- **Code Mode は v2.1.331 以降クラウドプロバイダーでも使える**（tool-109、ses-289）。`/ship` と `/steward` も同バージョン以降はサードパーティプロバイダーで使える（ses-296 は例外つきで成り立つので現状維持）
+- **docs が弱めた断定（継続）**: サブエージェントの worktree は「変更があれば保持、なければ削除できる」（skill-017、cmd-022）。保護パスへの書き込みは plan で「許可されることがある」、モード別の表どおりに書き、「bypassPermissions 以外では常にプロンプト」とまとめない（ext-203）。`cd` の引き継ぎは終了コード 0 のフォアグラウンドコマンドだけ（tool-036、tool-067）。MCP タスクの結果待ちは対話型ターミナルセッションだけ（ext-248）。コネクターもスキルを提供できる（ses-253）
+- **修正が一部にしか及ばない**: 検証役の指摘 3 件はすべて、パッチが wrongFeedback か図だけを直し、同じ問題の解説や別の wrongFeedback に古い記述が残った型（ses-190、ext-203、bp-112）。判定役には「同じ事実に触れる箇所を問題全体から洗う」と指示する
+- **新規問題の `tags`**: 共通指示の「tags を付ける」が空配列 `[]` と読まれた群があった。既存データにはタグなしの問題にキーがないので、リードが適用時に空配列を落とした。次回の共通指示は「`tags` キーは付けない」と書く
+- 見送った指摘: ext-143 の referenceUrl のアンカー（docs の内部リンクが使う旧アンカーのまま）、cmd-154 の正解の「マージリクエストを開いてから」（docs の案内順どおり）
+- `classifyAllShell` の docs 不一致は未解消。tool-107 は現状維持
+- 次回の新規問題候補: `prompt.submit` の `drop` は `context: fork` の Skill コマンドに効かない、`disableDirectMcpSkills`、プラン別の「Skills from MCP servers」（Team / Enterprise は Admin-enabled）、`-p` で壊れた設定があるときの stderr、`fileCheckpointingEnabled` の管理設定の例外
+
+
+## 2026-12-02 quality-loop 第44回
+
+- docs 差分 134 ページ・正規化後約 3,800 行（changelog を除くと約 2,900 行、新規ページなし）。差分 7 群の判定層 7 体（Fable）で、52 問修正（major 10）、17 問追加（1239 → 1256 問）: ses-314〜319、ext-292〜296、tool-122〜123、key-072、bp-145〜146、cmd-156。第43回の未コミット分の上に重ねた
+- **Explore / Plan は「読み取り専用ツールのみ」ではない**: Tools 行は「Bash と MCP ツールを含み、Edit・Write・NotebookEdit を除く」（sub-agents L40、L54）。ext-058、ext-059、skill-022、ext-008、skill-013 から「読み取り専用」を除いた。Explore のモデルは「メイン会話が Fable のときは接続方法で Opus か Fable」（サブスクリプション・Console・LLM ゲートウェイは Opus、クラウドプロバイダーと Claude apps gateway は Fable のまま）。「Claude API では Opus 上限」は changelog の表現で、現行ページにはない
+- **フックのイベントは全 34 種、ブロック可能は 17 種**（v2.1.332 で `PreSkillShellCommand` が加わった。ext-085、ext-029。上の「16 種」の記録は古い）。スキルの `!` コマンドでは `PreToolUse` が発火せず、`PreSkillShellCommand` はブロックだけができる（ext-292）
+- **サーバー管理設定の承認ダイアログ**: v2.1.315 以降、保存済みの Team / Enterprise の claude.ai ログインで取得する対話セッションは承認を省いて適用する。承認の再表示条件は「承認を求めるセッション」の話として書く（mem-085、mem-041、mem-093）。承認対象には Plugins（`prependPlugins` / `appendPlugins`）も加わり、「5 カテゴリ」と数えない
+- **1M モデルの自動圧縮の既定は `auto` = 400K**（約 367K で圧縮、`used_percentage` は約 37%、`/autocompact 1M` で約 967K。ses-314、ses-179）。「コンテキスト上限に近づくと自動圧縮」は「自動コンパクトウィンドウに近づくと」と書く（ses-106、bp-005、bp-037、ses-169）
+- **Opus 4.8 の Fast モードは削除済み**（2026-11-30）。未来形の記述を直した（ses-108、key-051、ses-282）。Anthropic API では Opus 4.8 に切り替えても Fast モードがオフにならず、リクエストが拒否される。対応モデル一覧には戻さない
+- **Dispatch は廃止済み（desktop.md）**（プラン要件の記述は消えた。ses-206、ses-208、key-047、ses-259）。モバイルで PC の電源を切っても続くのはクラウドセッションと project
+- **auto モードの分類器**: 「ツール結果を一切見ない」は消えた。分類器が実行前に審査し、サーバー側プローブがツール結果を走査する（bp-115 を作り直し）
+- **正解の根拠が消えたら作り直す（継続）**: ext-071（「すべての Hooks イベント」→ フロントマターの `Stop` は `SubagentStop` に変換）、cmd-083（GitLab の Sandboxed execution → Secure by default）、bp-125（GitHub owner の制限 → thread は自分でリポジトリを追加できる）
+- **「〜にならない」という否定の断定は、根拠の文が消えると残せない**: ext-243 の正解「check run は failure にならない」は、docs が「neutral か skipped で終わり、必須チェックでは合格扱い」までしか言わなくなったので「Important があっても check run は落ちない」に言い換えた（検証役の major）
+- **担当の押し付け合い**: 自動圧縮の既定値に関わる ses-179 / ses-169 は、A 群（model-config）と C 群（env-vars）が互いに crossGroup に書いて誰もパッチを書かなかった。リードが担当を確定して解消した。crossGroup を受けたら、リードが「どの群が書くか」をその場で決めて両方に伝える
+- **新規問題の `tags`**: 共通指示を「`tags` キーは付けない」に直した。空配列を返した群はなかった
+- 見送った指摘: ses-165 のテレポートの対象プラン（Enterprise の席の条件。今回の改訂と無関係）、ses-103 の図の列挙漏れ、ext-294 のアンカー（docs 内リンクと同じ）、ses-015 の図の「デフォルト約95%」（現行 docs に数値の根拠がないが、今回の改訂で生じたずれではない）、bp-052 / ses-015 の「早めの圧縮」（1M モデルで `50` を設定すると既定より遅くなりうるが、docs は明言していない）
+- `classifyAllShell` の docs 不一致は未解消。tool-107 は現状維持
+- 次回の新規問題候補: Projects を組織で有効にする 3 設定の順序、Desktop の Auto / Bypass でも質問・プラン承認・ask ルールで待つ（`permissions.denyInsteadOfPrompting`）、SSH セッションには手元の skills や hooks がコピーされない、`CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE`、Cowork の allowlist の Team と Enterprise の違い、`disableDirectMcpSkills`
+
+
+## 2026-12-09 検証指摘の判定層メモ（42 問・56 件）
+
+- **「記載されていないもの」を問う設問は、docs が文を削ると正解が複数になる**: tool-077 は不正解「Esc のキー入力はアプリに渡されない」の根拠文が消え、正解以外にも「記載なし」が生じた。この形式の不正解は docs の箇条書きの見出し語（Global escape など）だけで成り立つ短い内容にし、補足の理由までは書かない
+- **docs にない派生値を問題文の前提にしない**: ses-314 の「`used_percentage` が 37% 前後」は、分母の定義変更（自動圧縮ウィンドウに対する割合、v2.1.336+）で成り立たなくなった。前提は docs に書かれた値（約 367K トークン）で書く。旧定義では誤りだった不正解「400K に対する割合のはず」が事実化したので差し替えた
+- **記録の訂正**: 第44回の「`used_percentage` は約 37%」と「承認対象には Plugins も加わり」は現行 docs から消えた（承認対象の例示は 5 項目。mem-041）
+- **CLAUDE.md の上方向探索はファイルシステムのルートを含まない**（mem-027 / mem-048 / mem-036 / mem-012）。「ルートまで」と書かない。「プロジェクトルート」の意味の「ルート」は別物なので一括置換しない
+- **記述の主語が別の製品に移ることがある**: ext-270 の「最初の 10 分は数えない」は VS Code の説明から消え、Agent SDK の `startup()`（`initializeTimeoutMs` 未設定）の説明だけに残った。設問の前提ごと現行の主語に合わせて組み直す
+- **suggestedFix の正解選択肢は長くなりやすい**: 手順の段階が増えた ses-215、但し書きを足した mem-027 は、下書きのままだと正解が最長になる。正解は不正解の最大文字数以下に詰める。「正誤ポイント」の図は解説と wrongFeedback の写しなので必ず同時に直す
+- 現状維持: mem-036 / ext-102 / bp-067 / tool-076 / skill-072 は以前から正解が最長（今回の指摘外）
+
+## 2026-12-14 docs 追従メモ
+
+- `docs:changes` で全ページに 12 行前後の差分が出たら、先頭の `agent:` front matter と「Documentation Index」の定型ブロック追加を疑う。除外すると実質の変更ページは 150 / 201 だった
+- ページが分割されたら（vs-code、sandboxing）、旧ページを参照する問題の referenceUrl を新ページに移す。docs 内リンクのアンカー（`#protected-paths`、`#change-the-font`）は見出しスラッグと一致しないことがあるので、見出しから作ったスラッグを使う
+- 文言が docs から消えただけの指摘は critical にしない。正解が依然として最良なら major/minor とし、問題文・選択肢・wrongFeedback・diagrams のどこに旧文言が残っているかを全部洗う
+
+## 2026-12-16 docs 追従メモ
+
+- ローカル `/code-review`（code-review-local）は「Important」ラベルを廃止したが、マネージド Code Review（code-review*.md）は Important / Nit / Pre-existing のまま。両者を混同して指摘しない
+- 検証エージェントに正解位置を伝えるときは、生成直後ではなく `quiz:randomize` 後の correctIndex を基準にさせる（並べ替え前の位置で「正解が最長」と誤判定した例あり）
+- 新規問題に `"tags": []`（空配列）を入れない。JSON import の型推論で `never[]` が混ざり、`quizContentQuality.test.ts` の `tags.includes(...)` が tsc エラーになる（Vitest は通るので check:all / build:web で初めて落ちる）。`practical` か `trivia` を必ず付ける
+- プラグイン系ページの referenceUrl は `ja/plugins/<name>`・`ja/plugins/mods/<name>` 形式（キャッシュのファイル名 `plugins-mods-test.md` をそのままパスにしない）
+
+## 2026-12-23 docs 追従メモ
+
+- docs ページは changelog より遅れることがある。新機能の問題や上限値は `changelog.md` の後続バージョンと突き合わせる（例: MCP のパラメータ指定ルール、artifact の上限）
+- モデル世代に依存する列挙は「Opus 4.7 以降」「5.5 以降」のように書き、特定バージョン「のみ」「だけ」を避ける（世代交代のたびに誤りになる）
+- `node scripts/docs-changes.mjs --json` はパイプに流すと途中で切れる。ファイルへリダイレクトする
+- `agent-sdk-overview` の差分は埋め込み HTML / JSON のノイズなので無視してよい
+- Mac のスリープ中に `docs:validate --fix` を走らせると、時間切れで減ったテスト数（例: 944、1084）を CLAUDE.md などに書き込むことがある。直後に `bun run test` の件数と一致しているか確かめる

@@ -287,7 +287,7 @@
 - **組み込みヘルパーサブエージェント 3 つ**: `claude`（キャッチオール、バックグラウンドセッション既定）/ `statusline-setup` / `claude-code-guide`
 - **quickstart ログインアカウント 4 種**: サブスク / Console / クラウドプロバイダー / セルフホスト Claude apps gateway
 - **`/branch`** = コピーして新ブランチに切り替え（元は `/resume`）、**`/fork`** = バックグラウンド別セッションで並行、**`/subtask`** = 結果を持ち帰るサブエージェント
-- **VS Code クラウドセッション再開**: Session history → Web タブ（Claude.ai サブスク必須）
+- **VS Code クラウドセッション再開**: Session history → Cloud タブ（v2.1.333 より前は Web タブ。Claude.ai サブスク必須）
 - **`outputStyle` 編集は v2.1.251+ で次メッセージから反映**。`model` のみ `/model` 必須
 - **Desktop ローカルスケジュール**: Code タブ → Routines → New routine → Local。Web は `claude.ai/code/routines`
 - **ultrareview 無料ラン**: Pro/Max 3 回、1 回限り・補充なし（期限なし）
@@ -323,7 +323,7 @@
 - クラウドセッションではリポジトリ `.claude/settings.json` で宣言したプラグインは読み込まれない — skills「Use skills in Cowork and cloud sessions」
 - description 省略時は "first non-empty line"、allowed-tools はスキルを呼び出したターンのみ有効 — skills
 - advisor の対応メインモデル: Fable, Opus 4.6+, Sonnet 4.6+, Haiku 4.5。Opus 5.5/5 メインでは Opus 4.7/4.8 advisor は API 拒否 — advisor
-- artifacts のスクリプトは five public CDN hosts（cdnjs, unpkg, Tailwind, jQuery, jsDelivr 一部）— artifacts
+- artifacts のスクリプトは six public CDN hosts（cdnjs, unpkg, Tailwind, jQuery, Plotly, jsDelivr 一部。2026-12-09 更新）— artifacts
 - ZDR: 違反フラグのセッションは最大2年保持 — zero-data-retention
 - agent-teams: SendMessage/Task ツールの追加と本文の追加指示付加は in-process teammate のみ。split-pane は本文が既定システムプロンプトを置換 — agent-teams
 - `claude project purge` の確認省略は `--yes`（`-y` ではない）— claude-directory
@@ -381,7 +381,7 @@
 - MCP OAuth は `/mcp` または `claude mcp login <name>` で開始（`-p` では不可）— mcp（ext-035）
 - MCP トランスポートは4種（stdio / HTTP / SSE（非推奨）/ WebSocket）— mcp（ext-009, ext-046）
 - 公式 apt/dnf/apk リポジトリが提供されている — setup（cmd-100）
-- Claude Code on the web: PR は完了通知の「Create PR」で作成（自動作成ではない）— claude-code-on-the-web（ext-125）
+- Claude Code on the web: PR は完了通知の「Create PR」で作成（自動作成ではない）— claude-code-on-the-web
 - CLI から見たテレポートは一方向、Desktop は Continue in でローカル→クラウド可 — ses-165
 - `CLOUD_ML_REGION` 未設定時は `us-east5` にフォールバック — google-vertex-ai（ses-162）
 - クラウド環境のセットアップは Owner ロールのみ（admin 記載なし）— ses-236
@@ -412,11 +412,11 @@
 - plugins/components: `.lsp.json` はサーバー名をキーにしたマップ（ラッパーなし）、`claude plugin validate` の対象外 — ext-139
 - github-actions: クイックセットアップは Claude API とサブスクリプションの両方に対応、保存するシークレットは `ANTHROPIC_API_KEY` または `CLAUDE_CODE_OAUTH_TOKEN`、github.com 限定・gh CLI 必須 — cmd-080
 - sandboxing: Linux/WSL2 は bubblewrap と socat が必要、WSL1・ネイティブ Windows は非対応 — tool-030
-- 記録の訂正: artifacts の CDN は 5 ホスト（unpkg を含む）。2026-09-10 の「4 CDN」は古い
+- ~~記録の訂正: artifacts の CDN は 5 ホスト（unpkg を含む）。2026-09-10 の「4 CDN」は古い~~ → 2026-12-09 訂正: 6 ホスト（Plotly `cdn.plot.ly` が加わった）
 - desktop: SSH セッションは初回接続時に Desktop が Claude Code をリモートへ自動インストール（リモートは Linux/macOS）— ses-120（正解の記述誤りを修正）
 - desktop: ワークツリー分離はセッション開始時に worktree オプションを選ぶ opt-in（自動ではない）— ses-111
 - desktop: Browser ペインは外部サイトも開ける（分類器・許可リストで制御）。Linux ベータもライブプレビュー対応 — ext-172
-- desktop-ios-simulator: 自動停止の例外は「Claude Code Desktop の外で起動したデバイス」（Simulator アプリ / Device Hub）— ses-213
+- desktop-ios-simulator: 自動停止の例外は「Claude Code Desktop の外で起動したデバイス」（Simulator アプリ / Device Hub）。Desktop が起動したデバイスも、停止の契機に Device Hub か Simulator アプリが動いていれば停止しない（2026-12-09 追記）— ses-213
 - remote-control: Desktop の設定名は「Connect new sessions to Remote Control」、サーバーモードに `--chrome`/`--no-chrome`（v2.1.273+）
 - desktop: Desktop の `/resume` はローカルセッションのみ、SSO 必須化は Team / Enterprise
 
@@ -514,7 +514,7 @@
 - model-config: サードパーティでピン留めした ID が 1M ネイティブのモデル（Opus 4.8 / Sonnet 5 など）に一致すれば `[1m]` なしで 1M。`[1m]` が必要なのは Opus 4.6 / Sonnet 4.6 のように `[1m]` バリアント経由で 1M になるモデル。一致しない ID は 200K — ext-097
 - best-practices: 中断を減らす手段の構造は「組み込み開始モードの auto mode」+「Manual モードの中断を減らし auto mode でも併用できる2つのツール（許可リスト・サンドボックス）」。「3つの方法」とは数えていない — bp-080
 - self-hosted-environments-quickstart: バージョン確認は `claude self-hosted-runner --help`。v2.1.224 より古いと汎用の `claude --help` が出る — ses-236
-- auto-mode-classifier-billing（新規ページ）: サーバー側の分類器チェックが届かないセッションでは通知が出て最初のチェック対象アクションを保留。Enter で続行（自前の分類器リクエスト・トークン課金、そのセッションでは再表示なし。ゲートウェイ名が出た場合はそのマシンで 24h 抑止）、Esc / Ctrl+C で取り消し（何も記憶しない）。`-p` では stderr、`stream-json` では `system` の warning。恒久対応はゲートウェイに `safeguards` / `safeguard_results` を素通しさせること。`CLAUDE_CODE_AUTO_MODE_SERVER=0` は回避策で一時的な設定 — ses-266 / ses-267 / cmd-136
+- auto-mode-classifier-billing（新規ページ）: サーバー側の分類器チェックが届かないセッションでは通知が出て最初のチェック対象アクションを保留。Enter で続行（自前の分類器リクエスト・トークン課金、そのセッションでは再表示なし。ゲートウェイ名が出た場合はそのマシンで 24h 抑止）、Esc / Ctrl+C で取り消し（何も記憶しない）。`-p` では stderr、`stream-json` では `system` の warning。恒久対応はゲートウェイに `safeguards` / `safeguard_results` を素通しさせること。`CLAUDE_CODE_AUTO_MODE_SERVER=0` はサーバーへの依頼を止める一時的な設定で、ゲートウェイの対応後は外す（2026-12-09 訂正: 「対応できないときの回避策」という案内は削除） — ses-266 / ses-267 / cmd-136
 - plugins/mods/api: `$.model.complete` は自分の prompt だけ・指定モデル・CLAUDE.md なし、`$.model.fork` は会話 + CLAUDE.md を含みセッションのモデル・ツール定義は含むがモデルは呼べない。登録ツールの完全名は `mcp__<plugin>__<name>` で `tool.call` で処理。`$.process.run` は引数リスト・シェルなし・非ゼロ終了でも解決・起動不可とタイムアウト（既定 30 秒、最長 10 分）で reject — ext-235 / ext-236 / ext-237
 - plugins/mods/reference: `SendMessage` によるサブエージェント再開では `agent.spawn` は再発火しない。止めるには `tool.call` で `SendMessage` を一致させる — ext-238
 
@@ -565,7 +565,7 @@
 ## 2026-10-17 quality-loop 第28回（docs 内容差分 73 ページ・634 問を quiz-verifier ×7 + 判定層で追従、critical 1 / major 3 / minor 9 修正、code-review 新 6 ページで 8 問追加）
 
 - code-review はページ分割された: 本体（How reviews work / Review levels / What a review can access / Compare ways / Availability / Who controls a review）+ code-review-local / -setup / -customize / -pull-requests / -costs / -troubleshooting。既存 ext-155〜162 / cmd-118 / cmd-128 の referenceUrl を新ページのアンカーへ移動
-- code-review-customize: `REVIEW.md` はルートに加えてサブディレクトリにも置ける（そのパス配下の変更向けチェックを追加）。読み込み元は PR のベースブランチかデフォルトブランチで、PR 自身の変更からは決して読まない。内容は既定のレビュー指針に加えて渡され、パス・問題クラスの除外や重大度引き下げは可能。ローカルの `/code-review` は CLAUDE.md を読み REVIEW.md は読まない — ext-157（旧不正解「サブディレクトリごとに配置できる」が事実化したため選択肢を差し替え）
+- code-review-customize: `REVIEW.md` はルートに加えてサブディレクトリにも置ける（そのパス配下の変更向けチェックを追加）。読み込み元は PR のベースブランチかデフォルトブランチで、PR 自身の変更からは決して読まない。内容は既定のレビュー指針に加えて渡され、パス・問題クラスの除外や重大度引き下げは可能。ローカルの `/code-review` も v2.1.333+ はルートの `REVIEW.md` に従う（2026-12-09 訂正） — ext-157（旧不正解「サブディレクトリごとに配置できる」が事実化したため選択肢を差し替え）
 - code-review-costs: レビューごとの固定価格はない（旧「平均 $15-25」は削除）。コストはレビューレベル・変更サイズ・周辺コードの複雑さ・検証候補数で変動。usage credits（旧 Extra Usage）で組織に請求（PR 作成者ではない）。Average cost 列（Admin settings > Claude Code > Code review > Repositories）× 月間 PR 数（After every push ならプッシュ数も）で見積もる。月次上限は claude.ai/admin-settings/usage。Code Review 上限・組織上限・credits 残高のどれかが尽きるか残りが 1 回分の想定コスト未満でスキップ。ダッシュボード（claude.ai/analytics/code-review）は定価推計で請求額と異なり得る — ext-161 / bp-132
 - code-review-pull-requests: 重大度は Important / Nit の 2 段階。推論が記録された指摘には折りたたみ「Why this was flagged」（旧 Extended Reasoning）。check run は neutral か skipped で終わり failure にならない。Details 末尾の `bughunter-severity: {...}` を `gh api` + jq で読み `normal`（Important 件数）> 0 で CI を落とす。行が無ければ判定なし。コメントコマンド（`@claude review` / `always` / `once`）は新規トップレベルコメントの先頭・write 以上の権限・PR open・bot 不可。👀 は起動保証にならず check run「Code review queued...」で確認。同一コミットで実行中なら二重起動しない。ドラフトはコメントで要求可だがプッシュは `always` 後も対象外（ready で購読有効）。フォークは自動レビューされず `always` も購読にならず Re-run も効かない（write 権限はベースリポジトリ）。GitHub Action と併用時は `trigger_phrase` を変える — ext-162 / ext-242 / ext-243 / ext-245
 - code-review-setup: Owner が Admin settings > Claude Code で Allow code review → GitHub 接続 → GitHub App（権限セットはレビューの用途より広く他機能と共有）→ リポジトリ選択。新規リポジトリの Review runs 初期値は After every push。レベルは Quick / Standard（既定）/ Deep を組織で 1 つ選びリポジトリごとに上書き — ext-160 / ext-241
@@ -596,3 +596,74 @@
 - sub-agents: `autoCompactWindow` は 100000〜1000000 の整数。frontmatter の `200k` は 200 と読まれ範囲外で無視（`claude --debug` の `invalid autoCompactWindow`）。継承ウィンドウ以上の値・`--agent` 実行・`CLAUDE_CODE_AUTO_COMPACT_WINDOW` 設定時は効かない — skill-095
 - permissions: MCP ルールの `<server>` はツール名に現れる形（`my.server` → `mcp__my_server__*`、プラグインは `mcp__plugin_<plugin>_<server>__*`、`__` を含む名前はワイルドカード形）— ses-269
 - skills: 複数スキルの連ね書きはターミナルのプロンプトのみ（最初＋最大 5）。Agent SDK / `claude -p` は最初のスキルだけ読み込み残りは引数 — skill-096
+
+
+## 2026-12-09 検証指摘の判定層（docs 改訂追従 38 問 + 新規問題の品質指摘 4 問）
+
+- memory: `CLAUDE.md` / `CLAUDE.local.md` は作業ディレクトリとその上位から読むが、**ファイルシステムのルートは探索しない**（`/app` で起動するなら `/app/CLAUDE.md`）。連結順は最上位のディレクトリ → 作業ディレクトリ — mem-027 / mem-048 / mem-036 / mem-012
+- memory: `.claude/rules/` のシンボリックリンクの「循環リンク検出」と、`no CLAUDE.md found; AGENTS.md loaded` の表示行は記述が削除 — mem-026 / mem-077
+- statusline / model-config: `used_percentage` は `total_input_tokens`（入力 + キャッシュ作成 + キャッシュ読み取り）の、ローカルセッションでは**自動圧縮ウィンドウ**に対する割合（自動圧縮オフなら `context_window_size`。v2.1.336 より前は `context_window_size`）。モデル全体に対する割合は `total_input_tokens * 100 / context_window_size`。「`auto` 400K で約 37%」の記述は削除 — key-042 / ses-314
+- feature-availability / computer-use: Computer use（CLI）は Team / Enterprise で **Owner-enabled**（公開ベータ、v2.1.336+）。**Turn on** は `/mcp` で無効にしたプロジェクトを除く全プロジェクトで有効化（「プロジェクトごとに永続化」は削除）。Global escape は「どこでも Esc で中止」だけ（キー入力の消費・プロンプトインジェクション対策の文は削除）— ses-259 / tool-076 / tool-077
+- claude-apps-gateway-deploy: JWT シークレットのローテーションは 3 段階（旧を先頭・新を末尾でロール → 全レプリカ再起動後に新を先頭へ移してロール → 2 度目の再起動後に `ttl_hours` + 余裕を待って旧を削除してロール）— ses-215
+- hooks: 非ブロッキングエラーの通知は `<hook name> hook failed`（その下に stderr）。`hook error:` はブロック時の行。`ConfigChange` がブロックするのは「変更に続く再読み込み」— ext-037 / ext-246 / bp-067
+- server-managed-settings: 承認対象の例示はシェルコマンド設定・サンドボックスのバイナリ設定・サンドボックスのネットワーク / 分離設定・カスタム環境変数・フック定義（Plugins の項目は削除）— mem-041
+- cli-reference / headless: `--bare` が省く自動検出は hooks・skills・カスタムコマンド・サブエージェント・MCP サーバー・auto memory・CLAUDE.md（「installed plugins」は列挙から消えた）— cmd-114 / cmd-146
+- errors: 起動タイムアウトの VS Code の文言は `Claude Code didn’t finish starting in time`（v2.1.304〜v2.1.335 は `Claude Code did not finish starting`）。「報告されたフック時間は最大 10 分まで数えない」は Agent SDK の `startup()` で `initializeTimeoutMs` 未設定の場合の記述 — ext-270
+- fullscreen: リンクは `Cmd` / `Ctrl` + クリック。Ghostty / Warp（macOS）は `Cmd` + クリックでファイルを会話の横に開く（プレーンクリック補正の記述は削除）— key-055
+- その他: mods の組み込みは `/plugin` の **Built-in** タブ（v2.1.333+）— ext-233。改名後の `not cached` は `/reload-plugins` — ext-217。`disableSkillShellExecution` の対象に synced が追加 — skill-069。スキルの `shell` 既定は Git Bash のない Windows で `powershell` — skill-072。MCP の再サインインは `/mcp` → サーバー → メニュー（Re-authenticate の通知は削除）— ext-256。クラウドセッションの Accept edits は「ほとんどのシェルコマンドとファイル編集を確認なしで実行」— ses-113。`claude/code_review` は `if` でも `advisory` でも課金され得る — ext-277。workflows の上限は 1 ランあたり `agent()` 呼び出し 1,000 回 — bp-119。`disableBypassPermissionsMode` 下の `--dangerously-skip-permissions` は無視され別モードで開く — ext-102
+
+
+## 2026-12-14 quality-loop（docs 内容差分 150 ページ・約 1,060 問を quiz-verifier ×9 + 判定層 Fable で追従。critical 0 / major 25 / minor 30、新規 8 ページ）
+
+- 全ページ: 先頭に `agent:` 検索 API の front matter と「Documentation Index」の定型ブロックが追加（内容差分ではない。`docs:changes` で全ページ 12 行の変更として出る）
+- vs-code / sandboxing はサブページへ分割: vs-code-guide / vs-code-settings / vs-code-troubleshooting、sandbox-setup / sandbox-reference / sandbox-admin-config / sandbox-troubleshooting。旧ページを参照していた 19 問の referenceUrl を移した
+- VS Code の Windows ショートカット: Focus Input は `Alt+Y`、Open in New Tab は `Shift+Alt+Y`（拡張 2.1.335+）。Linux は `Ctrl+Esc` / `Ctrl+Shift+Esc` — tool-057
+- hooks: 新イベント `Interrupt`（割り込みでメインのターンが終わったとき。ブロック不可、`terminalSequence` 以外の出力は無視）で 35 種。`continue: false` は「ターンを終える」（サブエージェント内ならそのサブエージェントだけ）— ext-085 / ext-029 / ext-018 / ext-265
+- fast-mode / prompt-caching: 会話途中で初めて有効にすると、それまでの会話が **Fast モード料金のキャッシュ書き込み**として課金（旧: 未キャッシュ入力価格）— ses-116
+- desktop: Dispatch は retired（節は一文だけ残る）。Cowork は「長めのエージェント作業」だけ — key-047 を Desktop のキーボードショートカット（`Cmd+Shift+M` でモードメニュー）の問題に差し替え、ses-136 / ses-206 / ses-208 / ses-259
+- platforms: Desktop の Code タブを Bedrock / Agent Platform / Foundry で動かすには Claude Desktop on 3P（通常の Desktop は LLM ゲートウェイ経由のみ）— key-063
+- claude-code-on-the-web: `/tasks` から `t` でテレポートする記述は削除。進捗は claude.ai かモバイルアプリで見る。`--resume` はクラウドセッションを一覧しない — cmd-094 を差し替え
+- mcp: `still retrying` の通知文は削除。`/mcp` で失敗サーバーが `retrying` なら最長約 1 日再試行が続く — ext-276。debug-your-config の「すべてのプロジェクトサーバーについて改めて尋ねる」は削除 — ext-266
+- sandbox: 保護パスは「作業ディレクトリ内でも書き込みが失敗しうる。Claude Code の外で編集」（`allowWrite` / `Edit` で免除不可・`filesystem.disabled` が唯一という断定は削除）— tool-098
+- settings-reference: `showThinkingSummaries` と Reload Window を結ぶ記述は無い — ext-254。`precomputeCompactionEnabled` を `false` にすると VS Code のチャットパネルと Desktop ではアイドル圧縮も止まる — ses-276
+- computer-use: CLI も v2.1.339+ で Desktop アプリの拒否アプリリストを使う — tool-078。mods: hook の時間制限 40 秒・`.catch` ハンドラ 15 秒（v2.1.339+。以前は 10 秒 / 1 秒）— ext-226 / ext-228
+- その他: claude-projects の project instructions は **General** タブ — bp-124。Plan サブエージェントは「実装計画の設計」— ext-008 / ext-059。クラウド VM の Node.js は 22（既定）と 24 — bp-066。`/context` のフルスクリーン折りたたみの記述は削除 — mem-058 / mem-075。workflows を管理コンソールで切っても `ANTHROPIC_BASE_URL` がゲートウェイのセッションには届かない（managed settings / MDM の `disableWorkflows`）— bp-098
+- changelog 2.1.345: `/release-notes` → `/changelog`（旧名も動く）、auto mode は `sandbox.autoAllowBashIfSandboxed` を無視、Claude Tag が GA — 依存問題なし（sweep 済み）
+- 持ち越し: accept edits の `mv` は permission-modes で引き続き自動承認として記載（ses-126 は変更なし）
+
+## 2026-12-16 quality-loop（docs 内容差分 103 ページ・約 900 問を quiz-verifier ×9 + 判定層（Fable 上限のため Opus）で追従。critical 0 / major 7 / minor 11、新規 3 ページ）
+
+- desktop の SSH 節は desktop-ssh / desktop-ssh-troubleshooting / desktop-ssh-admin に分離。接続手順は環境セレクター → **Other machines** → **Add SSH connection**（SSH host / port / key / Worktree folder → Test connection → 保存 → Choose folder）。「New environment ダイアログ」「Create environment」「Windows v2.31226.0 以降」は削除 — ses-120
+- plugins/anthropic-marketplaces: `claude-community` マーケットプレイスは deprecated。claude.ai/plugins でアカウントに追加 → 再起動 → `claude plugin disable <plugin>@claude-community` — ext-316 を差し替え
+- tools-reference: 「Permission required」列は削除（表はルール形式）。`Read` はバイナリ形式の拡張子を拒否し、エラーが示すスキルやシェルコマンドで続ける — tool-070 を差し替え
+- artifacts: 描画後のページは 23 MiB 以下（16 MiB 超は v2.1.348+） — bp-107
+- feature-availability: Remote Control は Team / Enterprise で **Owner-enabled**（Channels は Admin-enabled のまま）。表から Dispatch の行は削除 — ses-259
+- code-review-costs: コストは claude.ai/analytics/code-review の **Repository breakdown** 表の **Avg $/run** で見る（旧: Claude Ship の Repositories 表 → Edit → Cost）— ext-161 / bp-132
+- costs: 「アイドル中のチームメイトもトークンを消費し続ける」は削除（「作業中に」リクエストを送る）— ses-177
+- その他: MCP の WebSocket は「永続的な双方向接続」（push 用途の記述は削除）— ext-009 / ext-046。root チェックの「認識されたサンドボックス内では省略」は削除 — cmd-041。`Effort level: auto (currently <level>)` の原因にロール別の上限が追加 — ses-277。`claude -p` の設定破損時の終了コード 1 は「既定では」（v2.1.348+ は `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`）— bp-138。最初のテーマファイルが `/theme` に出なければ一度再起動 — key-066
+- changelog 2.1.347–348: `CLAUDE_CONFIG_DIR` 設定時は `~/.claude` の指示を読まない（breaking）、auto memory の `MEMORY.md` は厳守すべき指示として渡されない、ローカル `/code-review` の「Important」ラベル廃止（マネージド Code Review は Important のまま）— 依存問題なし（sweep 済み）
+
+## 2026-12-23 quality-loop（docs 内容差分 175 ページ・1245 問を quiz-verifier ×9 + 判定層 Fable ×4 で追従。85 問修正（critical 11 / major 26 / minor 48）、新規 8 ページ）
+
+- **モデル世代（v2.1.354）**: `default` は Pro / Max / Ultra / Team / Anthropic API で Opus 5.6、Enterprise は Opus 5.5 のまま（5.6 は組織の許可が必要）、Microsoft Foundry は Sonnet 5.6、Claude apps gateway は 5.5 系に据え置き。Opus 5.6 / Sonnet 5.6 の既定 effort は `medium`。5.5 用に保存した effort は 5.6 に引き継がれない — ses-103 / key-016 / bp-018 / ses-045 / ses-102
+- **Fast モード**: Google Cloud は Agent Platform（Opus 5.6 / Fable 5.2）と Anthropic managed（v2.1.352+、Opus 5.5 以降 / Fable 5.2）の両方で条件つき。Agent Platform の `/fast` は Opus 5.6 か Fable 5.2 に切り替わる — ses-285 / ses-289 / ses-117 / ses-108 / key-051 / ses-230 / ses-286
+- **Auto mode（Bedrock / Agent Platform / Foundry）**: Opus 4.6 以降・Sonnet 4.6 以降（v2.1.328+）、Haiku 5.5、Fable — ses-199
+- **advisor は非推奨**: サブスクリプションと Console は 2027-01-05 UTC、Claude Platform on AWS・Google Cloud（Anthropic managed）・AWS Marketplace 請求の Enterprise は 2027-01-20 UTC に停止。継続は `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1`（v2.1.353+）。推奨は `/model` で強いモデルを 1 つ選ぶこと — bp-099 を差し替え、bp-100〜103 に注記
+- hooks の共通入力フィールドは `model` と `context_window` が加わり 10 個（一部イベントのみ、v2.1.345+）— ext-108
+- `/desktop` は macOS / Windows / WSL 以外の Linux で動き、Console アカウントや API キーでも可 — cmd-030
+- Claude が下書きするフィードバック（SendFeedback、`/feedback` のキュー）は 2026-12-07 に削除 — cmd-141 を差し替え
+- `/ship` は GitHub 以外（GitLab / Bitbucket / Azure DevOps）でもコミット・push・MR 作成まで行う（v2.1.348+、保存済みサインインが必要）— cmd-154 を差し替え
+- `additionalDirectories` は、`.claude/settings.local.json` に書いた場合はスキル等も読み込む（v2.1.349+）— bp-093
+- apps gateway の `trusted_proxies`（内部 ALB + Cloud Run）は `169.254.0.0/16` + プロキシ専用サブネット + **ロードバランサーの IP** — ses-217
+- Desktop SSH: ポートと鍵の入力欄は廃止（SSH host に `ssh` コマンドを書ける）。6 時間以下のタスクは応答開始から 2 分待つ — ses-120 / ses-334
+- Claude Opus 5.6 も Covered Model（ZDR では適格性の確認と条項への同意が必要）— bp-117
+- **docs と changelog が食い違う箇所（changelog を優先）**: artifact の上限は 32 MiB（v2.1.352+、artifacts.md は 23 MiB のまま）— bp-107。MCP ツールのパラメータ指定の deny / ask は設定ファイルにも書ける（v2.1.352+、permissions.md は `--disallowedTools` のみと記載）— ext-262
+- 要再確認: advisor 停止後（2027-01-20 以降）に ses-289 / bp-099〜103 / ses-230 を見直す。plan モード等の変更が 2027-02-16 に予定
+
+## 2026-12-23 quality-loop 2 回目（docs 内容差分 29 ページ。3 問修正、5 問追加）
+
+- MCP ツールのパラメータ指定ルールが permissions.md にも載った（v2.1.352+）。`mcp__<server>__<tool>(param:value)` の deny / ask を設定ファイルに書ける。大文字小文字は区別しない、リストは 1 要素の一致で適用、オブジェクトは値を照合せず適用。サーバー全体・ツールのパターン・括弧付き allow は読み飛ばし — ext-262 / tool-141（同日 1 回目に記録した docs との食い違いは解消）
+- セッションピッカーのアーカイブ: `Ctrl+E` でアーカイブと解除、`Ctrl+S` で表示切り替え（キーの案内が出ている場合のみ）。保持期間による削除は対象のまま — ses-353 / ses-009
+- `/plugin` は mobile.md / remote-control.md の「ローカル限定コマンド」の例から外れた。例は `/resume` など — ses-208 / cmd-135
+- PR Steward: `@claude steward mute` で進捗コメントを減らせる（ext-341）。**Skip reviews of Steward's own pushes** をオンにしても必須の Claude Code Review チェックは通るため、先に push ごとの承認を必須にする（ext-342）
+- auto モードでは **Needs approval** のコネクタのツールも確認なしで使われることがある。クラウドセッションでは **Always ask** にする — ses-354

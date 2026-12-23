@@ -3,7 +3,7 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "includes": ["**", "!!**/dist", "!src/index.css"],
-    "maxSize": 5242880
+    "maxSize": 10485760
   },
   "formatter": {
     "enabled": true,

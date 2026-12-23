@@ -265,6 +265,37 @@ export const DOC_PAGES = [
   { name: 'approvals-troubleshooting', url: 'https://code.claude.com/docs/en/approvals-troubleshooting' },
   { name: 'ship-command', url: 'https://code.claude.com/docs/en/ship-command' },
   { name: 'ship-command-troubleshooting', url: 'https://code.claude.com/docs/en/ship-command-troubleshooting' },
+  // Auto-discovered from llms.txt (2026-12-14)
+  { name: 'vs-code-guide', url: 'https://code.claude.com/docs/en/vs-code-guide' },
+  { name: 'vs-code-settings', url: 'https://code.claude.com/docs/en/vs-code-settings' },
+  { name: 'vs-code-troubleshooting', url: 'https://code.claude.com/docs/en/vs-code-troubleshooting' },
+  { name: 'eval-builder', url: 'https://code.claude.com/docs/en/eval-builder' },
+  { name: 'sandbox-admin-config', url: 'https://code.claude.com/docs/en/sandbox-admin-config' },
+  { name: 'sandbox-setup', url: 'https://code.claude.com/docs/en/sandbox-setup' },
+  { name: 'sandbox-reference', url: 'https://code.claude.com/docs/en/sandbox-reference' },
+  { name: 'sandbox-troubleshooting', url: 'https://code.claude.com/docs/en/sandbox-troubleshooting' },
+  // Auto-discovered from llms.txt (2026-12-16)
+  { name: 'desktop-ssh', url: 'https://code.claude.com/docs/en/desktop-ssh' },
+  { name: 'desktop-ssh-troubleshooting', url: 'https://code.claude.com/docs/en/desktop-ssh-troubleshooting' },
+  { name: 'desktop-ssh-admin', url: 'https://code.claude.com/docs/en/desktop-ssh-admin' },
+  // Auto-discovered from llms.txt (2026-12-22)
+  { name: 'self-hosted-agent-proxy', url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy' },
+  { name: 'self-hosted-agent-proxy-setup', url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy-setup' },
+  { name: 'self-hosted-agent-proxy-deploy', url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy' },
+  {
+    name: 'self-hosted-agent-proxy-credentials',
+    url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy-credentials',
+  },
+  { name: 'self-hosted-agent-proxy-hooks', url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy-hooks' },
+  { name: 'self-hosted-agent-proxy-data', url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy-data' },
+  {
+    name: 'self-hosted-agent-proxy-troubleshooting',
+    url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy-troubleshooting',
+  },
+  {
+    name: 'self-hosted-agent-proxy-reference',
+    url: 'https://code.claude.com/docs/en/self-hosted-agent-proxy-reference',
+  },
   // Agent SDK (different domain)
   { name: 'agent-sdk-overview', url: 'https://platform.claude.com/docs/en/agent-sdk/overview' },
   {
