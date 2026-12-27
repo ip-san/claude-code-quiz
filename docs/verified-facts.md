@@ -667,3 +667,20 @@
 - `/plugin` は mobile.md / remote-control.md の「ローカル限定コマンド」の例から外れた。例は `/resume` など — ses-208 / cmd-135
 - PR Steward: `@claude steward mute` で進捗コメントを減らせる（ext-341）。**Skip reviews of Steward's own pushes** をオンにしても必須の Claude Code Review チェックは通るため、先に push ごとの承認を必須にする（ext-342）
 - auto モードでは **Needs approval** のコネクタのツールも確認なしで使われることがある。クラウドセッションでは **Always ask** にする — ses-354
+
+## 2026-12-25 quality-loop（docs 内容差分 36 ページ。うち 23 ページは画像 URL だけの変更。既存問題の修正なし、3 問追加）
+
+- `claude -p` の終了時の待機: 既定では Claude の最後のターンから 10 分でバックグラウンドの作業を止め、途中の結果を破棄する。メインの会話が始めたバックグラウンドコマンドの実行中と `/loop` の起動待ちの間は、10 分を過ぎても続くことがある。打ち切ると stderr に `Background tasks still running` — cmd-164 / cmd-148
+- `json` 出力の `earlier_results`（v2.1.353+）に、前のターンの回答が古い順に入る。`result` は最後のターンのテキストだけ — cmd-165
+- GitHub Actions で共有するシークレットは、作成者が離れても使える Console の API キー（例: ワークスペースを限定したサービスアカウントのキー）。OAuth トークンは避ける — cmd-166
+- auto モードで止められた操作は、デスクトップアプリでは次のメッセージで操作と対象を名指しして再試行させる。`/permissions` の **Recently blocked** タブは端末で使う — cmd-145 / tool-111
+
+## 2026-12-28 quality-loop（docs 内容差分 13 ページ。2 問修正、5 問追加）
+
+- `Read` / `Edit` ルールは、MCP サーバーが自分で開くファイルには効かない。`mcp__*__read_file` のようにツール自体を deny し、リソースは `ReadMcpResourceTool` を deny する（permissions.md「Limit file access through MCP servers」）— tool-142
+- `deniedMcpServers` の `serverCommand` は完全一致のコマンドだけを止める。動かせるサーバーを制限するには `allowedMcpServers` と `allowManagedMcpServersOnly: true` を管理設定に書く — ext-343
+- デスクトップアプリの worktree セッション: フックの実行場所と `${CLAUDE_PROJECT_DIR}` はメインのチェックアウト。worktree のパスはフック入力の `cwd` から読む。サブフォルダで開いた SSH セッションなどは worktree 側になる — ext-344
+- Trusted Devices: サインインから 18 時間を過ぎ、使えるパスキーや生体認証が無ければサインインし直す。登録時に確認メールが届く — ses-355
+- project の **Let Claude access this project from elsewhere**（既定オフ）をオンにすると、自分のほかのすべての project から読まれ、スレッドも管理される — ses-356
+- デスクトップアプリの **Worktree** は既定でオフ。並列セッションが必ず worktree で動くわけではない — ses-138
+- Remote Control: サーバーモード以外は 1 プロセスにつきリモートセッション 1 つ。サーバーモードは既定で最大 32 — cmd-089
