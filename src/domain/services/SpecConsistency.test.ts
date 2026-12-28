@@ -462,14 +462,10 @@ describe('Spec Consistency: URL sharing coverage', () => {
 
   it('ViewState union and this test oracle stay in sync', () => {
     const utilsSource = readFileSync('src/stores/utils.ts', 'utf8')
-    // Extract the `| 'value'` alternatives from `export type ViewState =`
-    const match = utilsSource.match(/export type ViewState\s*=\s*((?:\n\s*\|[^\n]+)+)/)
+    // Extract the 'value' alternatives, whether the formatter keeps them on one line or several
+    const match = utilsSource.match(/export type ViewState\s*=((?:\s*\|?\s*'[^']+')+)/)
     expect(match, 'ViewState union block not found in src/stores/utils.ts').not.toBeNull()
-    const declared = match![1]
-      .split('\n')
-      .map((l) => l.match(/'([^']+)'/)?.[1])
-      .filter((v): v is string => v !== undefined)
-      .sort()
+    const declared = [...match![1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()
     expect(declared).toEqual([...ALL_VIEW_STATES].sort())
   })
 
