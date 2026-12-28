@@ -32,7 +32,7 @@ import {
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs'
 import { readFile, stat, writeFile } from 'fs/promises'
 import { homedir } from 'os'
-import { basename, join } from 'path'
+import { join } from 'path'
 import { classifyCliError } from '../src/infrastructure/recommend/classifyError'
 import { mergeReasons } from '../src/infrastructure/recommend/mergeReasons'
 import { findPlatformAssetUrl } from '../src/lib/findPlatformAssetUrl'
@@ -1208,6 +1208,8 @@ async function analyzeActiveSession(filePath: string): Promise<void> {
       let questionId: string | null = null
       let questionText = ''
       let tip = ''
+      // Declared outside the try: the notification below reads it even when Haiku is unavailable
+      let parsed: { struggle?: string; category?: string; tip?: string; notifyTitle?: string; notifyBody?: string } = {}
 
       try {
         const { execSync } = await import('child_process')
@@ -1228,8 +1230,6 @@ JSON形式で返してください: {"struggle":"...","category":"...","tip":"..
           encoding: 'utf8',
           stdio: ['ignore', 'pipe', 'pipe'],
         })
-        let parsed: { struggle?: string; category?: string; tip?: string; notifyTitle?: string; notifyBody?: string } =
-          {}
         try {
           const wrapper = JSON.parse(raw)
           const text = typeof wrapper === 'string' ? wrapper : wrapper.result || JSON.stringify(wrapper)
