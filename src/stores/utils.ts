@@ -37,14 +37,7 @@ import {
  *   └────────────(setViewState)────────────> reader
  */
 export type ViewState =
-  | 'menu'
-  | 'quiz'
-  | 'result'
-  | 'progress'
-  | 'reader'
-  | 'scenarioSelect'
-  | 'studyFirst'
-  | 'tutorial'
+  'menu' | 'quiz' | 'result' | 'progress' | 'reader' | 'scenarioSelect' | 'studyFirst' | 'tutorial'
 
 // ============================================================
 // App Configuration

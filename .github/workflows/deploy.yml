@@ -50,7 +50,7 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v6
       # setup-bun needs unzip, which the image may lack; npm is bundled
@@ -63,7 +63,7 @@ jobs:
       - run: bunx playwright test --project=chromium --project=a11y
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
@@ -83,7 +83,7 @@ jobs:
       - run: bun run build:web
         env:
           VITE_GTM_ID: ${{ secrets.VITE_GTM_ID }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist-web
       # On failure, annotate the commit so it's visible in GitHub UI
