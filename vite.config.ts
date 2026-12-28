@@ -70,7 +70,7 @@ function buildElectronCJS(): Plugin {
     // ELECTRON_RUN_AS_NODE を削除（VSCode 等の Electron ベース環境から継承されると
     // Electron が Node.js モードで起動してしまい、GUI が表示されない）
     const electronBin = resolve('node_modules', '.bin', 'electron')
-    const env = { ...process.env, NODE_ENV: 'development' }
+    const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'development' }
     delete env.ELECTRON_RUN_AS_NODE
     // shell: true で Windows の .cmd ファイルも正しく実行される
     electronProcess = spawn(electronBin, ['.'], {

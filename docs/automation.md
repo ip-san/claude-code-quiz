@@ -224,26 +224,26 @@ Claude Code の `/schedule` で登録したリモートエージェント。Anth
 
 | パッケージ | 用途 |
 |-----------|------|
-| React 18 + ReactDOM | UI フレームワーク |
-| Zustand 4 | 軽量な状態管理（Redux の代替） |
-| Zod 3 | クイズデータのスキーマバリデーション |
+| React 19 + ReactDOM | UI フレームワーク |
+| Zustand 5 | 軽量な状態管理（Redux の代替） |
+| Zod 4 | クイズデータのスキーマバリデーション |
 | Lucide React | SVG アイコン（tree-shakable） |
 
 ### ビルド・開発
 
 | パッケージ | 用途 |
 |-----------|------|
-| Vite 5 | ビルド + HMR 開発サーバー |
+| Vite 8 | ビルド + HMR 開発サーバー |
 | vite-plugin-pwa | Service Worker 生成、PWA マニフェスト |
-| Tailwind CSS 3 | ユーティリティファーストの CSS |
-| TypeScript 5 | 型安全な開発 |
-| Electron 31 | デスクトップアプリ（AI連携・利用履歴レコメンド） |
+| Tailwind CSS 4 | ユーティリティファーストの CSS |
+| TypeScript 7 | 型安全な開発 |
+| Electron 45 | デスクトップアプリ（AI連携・利用履歴レコメンド） |
 
 ### テスト・品質チェック
 
 | パッケージ | 用途 |
 |-----------|------|
-| Vitest 4 | ユニットテスト（jsdom 環境） |
+| Vitest 5 | ユニットテスト（jsdom 環境） |
 | Playwright | E2E テスト + Visual Regression（7 デバイス） |
 | @axe-core/playwright | WCAG 2.1 AA 自動アクセシビリティテスト |
 | Biome | Lint + フォーマッター（ESLint + Prettier の代替） |
