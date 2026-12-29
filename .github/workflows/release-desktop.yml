@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v4.47.0)'
-        required: true
+        description: 'Release tag (e.g. v4.47.0). Leave empty to only build and smoke-test'
+        required: false
 
 permissions:
   contents: write
@@ -16,6 +16,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: macos-latest
@@ -34,10 +35,11 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      # --publish never: the release job uploads the files, not electron-builder
       # macOS: build DMG
       - name: Build (macOS)
         if: matrix.platform == 'mac'
-        run: bun run build
+        run: bun run build --publish never
         env:
           VITE_GTM_ID: ${{ secrets.VITE_GTM_ID }}
           CSC_LINK: ${{ secrets.MAC_CERT_BASE64 }}
@@ -46,16 +48,24 @@ jobs:
       # Windows: build NSIS installer
       - name: Build (Windows)
         if: matrix.platform == 'win'
-        run: bun run build
+        run: bun run build --publish never
         env:
           VITE_GTM_ID: ${{ secrets.VITE_GTM_ID }}
 
       # Linux: build AppImage
       - name: Build (Linux)
         if: matrix.platform == 'linux'
-        run: bun run build
+        run: bun run build --publish never
         env:
           VITE_GTM_ID: ${{ secrets.VITE_GTM_ID }}
+
+      - name: Smoke test (macOS, Windows)
+        if: matrix.platform != 'linux'
+        run: node e2e/desktop-smoke.mjs
+
+      - name: Smoke test (Linux)
+        if: matrix.platform == 'linux'
+        run: xvfb-run -a node e2e/desktop-smoke.mjs
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
@@ -65,10 +75,11 @@ jobs:
             release/*.dmg
             release/*.exe
             release/*.AppImage
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   release:
     needs: build
+    if: github.event_name == 'push' || inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
