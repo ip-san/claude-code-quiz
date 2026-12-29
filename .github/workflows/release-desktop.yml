@@ -39,11 +39,18 @@ jobs:
       # macOS: build DMG
       - name: Build (macOS)
         if: matrix.platform == 'mac'
-        run: bun run build --publish never
+        # An empty CSC_LINK is read as a file path and fails, so set it only when the secret exists
+        run: |
+          if [ -n "$MAC_CERT_BASE64" ]; then
+            export CSC_LINK="$MAC_CERT_BASE64" CSC_KEY_PASSWORD="$MAC_CERT_PASSWORD"
+          else
+            echo "::warning::MAC_CERT_BASE64 is not set. Building an unsigned app"
+          fi
+          bun run build --publish never
         env:
           VITE_GTM_ID: ${{ secrets.VITE_GTM_ID }}
-          CSC_LINK: ${{ secrets.MAC_CERT_BASE64 }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          MAC_CERT_BASE64: ${{ secrets.MAC_CERT_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
 
       # Windows: build NSIS installer
       - name: Build (Windows)
