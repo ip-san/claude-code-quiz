@@ -33,6 +33,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { readFile, stat, writeFile } from 'fs/promises'
 import { homedir } from 'os'
 import { join } from 'path'
+import { askHaiku } from '../src/infrastructure/recommend/askHaiku'
 import { classifyCliError } from '../src/infrastructure/recommend/classifyError'
 import { mergeReasons } from '../src/infrastructure/recommend/mergeReasons'
 import { findPlatformAssetUrl } from '../src/lib/findPlatformAssetUrl'
@@ -1065,11 +1066,7 @@ IDのみのJSON配列で返してください。説明不要。`
 
     try {
       const { execSync } = await import('child_process')
-      const result = execSync(`claude -p ${JSON.stringify(prompt)} --model haiku --output-format json`, {
-        timeout: 30_000,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      })
+      const result = askHaiku(execSync, prompt, 30_000)
       let text = result
       try {
         const wrapper = JSON.parse(result)
@@ -1225,11 +1222,7 @@ ${context}
 
 JSON形式で返してください: {"struggle":"...","category":"...","tip":"...","notifyTitle":"...","notifyBody":"..."}`
 
-        const raw = execSync(`claude -p ${JSON.stringify(haikuPrompt)} --model haiku --output-format json`, {
-          timeout: 15_000,
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'pipe'],
-        })
+        const raw = askHaiku(execSync, haikuPrompt, 15_000)
         try {
           const wrapper = JSON.parse(raw)
           const text = typeof wrapper === 'string' ? wrapper : wrapper.result || JSON.stringify(wrapper)
