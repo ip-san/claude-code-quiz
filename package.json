@@ -126,7 +126,7 @@
     "esbuild": "^0.28.2",
     "google-auth-library": "^11.4.1",
     "husky": "^9.1.7",
-    "jscpd": "^5.4.4",
+    "jscpd": "^5.5.0",
     "jsdom": "^31.3.0",
     "knip": "^6.59.0",
     "lint-staged": "^17.7.1",
@@ -134,7 +134,7 @@
     "sharp": "^0.35.6",
     "size-limit": "^14.3.0",
     "tailwindcss": "^4.3.5",
-    "type-coverage": "^2.31.3",
+    "type-coverage": "^2.32.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
@@ -177,10 +177,7 @@
     "*.{ts,tsx,mjs}": "biome check --write --no-errors-on-unmatched"
   },
   "overrides": {
-    "protobufjs": "^7.5.5",
-    "tar": "^7.5.7",
-    "@xmldom/xmldom": "^0.8.12",
-    "@hono/node-server": "^1.19.13"
+    "@hono/node-server": "^2.2.0"
   },
   "type": "module"
 }

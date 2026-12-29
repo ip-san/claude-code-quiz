@@ -22,7 +22,7 @@ jobs:
       matrix:
         task: [typecheck, lint, test, validate]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -52,7 +52,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       # setup-bun needs unzip, which the image may lack; npm is bundled
       - run: npm install -g bun
       - run: bun install --frozen-lockfile
@@ -75,7 +75,7 @@ jobs:
     needs: [check, e2e]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
