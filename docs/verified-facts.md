@@ -698,3 +698,13 @@
 - クラウド環境（Limited）で `go get` が失敗するときは、ホストを **Allowed domains** と `GOPRIVATE` の両方に加える — ses-359
 - `CLAUDE_CODE_SKIP_PROMPT_HISTORY` の対象は「対話・`-p`・Agent SDK のセッション」。デバッグログなど一部のセッションファイルは保存される。`persistSession: false` は TypeScript の Agent SDK — mem-090
 - カスタム分類器の `model` にファミリー名を書いたときの説明から「最新モデル」が消え、「モデル・コスト・答えが PR なしで変わりうる」になった — ext-308
+
+## 2026-12-30 quality-loop（memory / skills の未出題事実から 20 問追加）
+
+- `/doctor prompt-audit` は指摘と修正案を報告するだけで、適用を頼むまでファイルを変えない（memory#audit-your-instruction-files）
+- Claude が `sed -i` などのシェルコマンドで対象ファイルを変更しても、パス指定ルールは読み込まれない（memory#path-specific-rules）
+- サブディレクトリの `CLAUDE.md` へのファイル単位の上限は、v2.1.309 以降はオンデマンド読み込みにも適用される（それより前は適用されなかった）
+- ルールの frontmatter 節のアンカーは、見出しのスラッグ（`rule-`）ではなく、ドキュメント内リンクが使う `#rules-frontmatter-reference`
+- agent-skills-best-practices の参照先は `platform.claude.com/docs/ja/agents-and-tools/agent-skills/best-practices`（`code.claude.com` ではない）
+- スキルの `$1` は引数がないと文字どおり残り、名前付きの `$issue` は空文字になる（skills#available-string-substitutions）
+- バックグラウンドで動くフォークしたスキルの編集は `/rewind` で戻らない（skills#run-skills-in-a-subagent、checkpointing）

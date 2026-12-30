@@ -1205,3 +1205,11 @@ doc 全面更新（45ページ）で 810 問全件が target 化、pre-lint で 
 - 見送り: tool-002 の wrongFeedback「`Read` はディレクトリを読めない」（docs から文が消えたが否定されていない）
 - referenceUrl のアンカーは、見出しから作ったスラッグではなく、docs 内のリンクが使う id を優先する（`## Find high-value work with /big-bets` の id は `#big-bets`、「Sessions that load a mod without asking」は `#sessions-that-skip-the-approval`）。`grep -rho '<ページ名>[.md]*#[a-z0-9-]*' .claude/tmp/docs` で確かめる。12-14 のメモ（見出しスラッグを使う）とは逆の例なので、両方を突き合わせる
 - 判定層の独立レビューは、直した問題の「今回触れていない箇所」も拾う（mem-090 の `cleanupPeriodDays: 0` は検証エラー、ext-308 の docs にない推論）。パッチ適用後に 1 体だけ回す価値がある
+
+## 2026-12-30 新規問題の下書きメモ
+
+- 下書きエージェントに、正解と各不正解の根拠の原文（`_evidence`）を一字一句コピーさせ、空白を正規化してドキュメントと機械照合すると、根拠のない選択肢を反映前に落とせる（20 問で不一致 0 件、判定層レビューでも critical 0 件）
+- `agent-skills-best-practices` を参照する問題の referenceUrl は `platform.claude.com`。依頼文にホストを明記しないと `code.claude.com` で作られる
+- 見出しから作ったスラッグと、ドキュメント内リンクが使う id が食い違う節がある（例: `rule-frontmatter-reference` と `rules-frontmatter-reference`）。リンク側を正とする
+- 見出しに `AGENTS.md` のようなドットを含む語があると、ドットはハイフンになる（`agents-md`）。照合スクリプトで記号を単純に削ると、有効なアンカーを無効と誤判定する
+- 「以前は適用されなかった」と書かれた挙動を問うときは、問題文にバージョン条件を入れる（条件がないと不正解が正しくなりうる）
