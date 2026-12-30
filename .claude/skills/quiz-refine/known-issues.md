@@ -1195,3 +1195,13 @@ doc 全面更新（45ページ）で 810 問全件が target 化、pre-lint で 
 - `node scripts/docs-changes.mjs --json` はパイプに流すと途中で切れる。ファイルへリダイレクトする
 - `agent-sdk-overview` の差分は埋め込み HTML / JSON のノイズなので無視してよい
 - Mac のスリープ中に `docs:validate --fix` を走らせると、時間切れで減ったテスト数（例: 944、1084）を CLAUDE.md などに書き込むことがある。直後に `bun run test` の件数と一致しているか確かめる
+
+## 2026-12-30 docs 追従メモ
+
+- `docs:changes --hunks` は 1 行が長く、55 万字になる。リンク先 URL を除き、行内の変わった語だけを `[-旧-]{+新+}` で並べると 12 万字まで縮み、リードが全文を読める
+- Sonnet の検証エージェントにページ単位で問題を渡しても、「どのモードでも」のような断定の範囲が狭まった変更は見落とされた（mem-090）。「削除された文」より「範囲が狭まった・条件が付いた文」を先に列挙させ、リードも同じ箇所をキーワードで照合する
+- 列挙の漏れ（スキップ理由のコメントが 3 種類 → 4 種類など）は、図のラベルの件数表記も直す（ext-244）
+- `flow.steps` の `text` をバッククォートで始めると、`quiz:check-diagram-text` が文の途中で割ったと判定する。`sub` を付ける step の `text` は地の文で始める
+- 見送り: tool-002 の wrongFeedback「`Read` はディレクトリを読めない」（docs から文が消えたが否定されていない）
+- referenceUrl のアンカーは、見出しから作ったスラッグではなく、docs 内のリンクが使う id を優先する（`## Find high-value work with /big-bets` の id は `#big-bets`、「Sessions that load a mod without asking」は `#sessions-that-skip-the-approval`）。`grep -rho '<ページ名>[.md]*#[a-z0-9-]*' .claude/tmp/docs` で確かめる。12-14 のメモ（見出しスラッグを使う）とは逆の例なので、両方を突き合わせる
+- 判定層の独立レビューは、直した問題の「今回触れていない箇所」も拾う（mem-090 の `cleanupPeriodDays: 0` は検証エラー、ext-308 の docs にない推論）。パッチ適用後に 1 体だけ回す価値がある

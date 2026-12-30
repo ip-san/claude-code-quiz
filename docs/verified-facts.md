@@ -684,3 +684,17 @@
 - project の **Let Claude access this project from elsewhere**（既定オフ）をオンにすると、自分のほかのすべての project から読まれ、スレッドも管理される — ses-356
 - デスクトップアプリの **Worktree** は既定でオフ。並列セッションが必ず worktree で動くわけではない — ses-138
 - Remote Control: サーバーモード以外は 1 プロセスにつきリモートセッション 1 つ。サーバーモードは既定で最大 32 — cmd-089
+
+## 2026-12-30 quality-loop（docs 内容差分 60 ページ。12 問修正、9 問追加）
+
+- `/fast` は作業中でも切り替えられる。オフは、実行中のターン・サブエージェント・in-process のチームメイトに次のリクエストから反映される（v2.1.354+）。オンは、標準速度で始まったターンには反映されず次のターンから — ses-357
+- `/big-bets` はクラウドセッションを auto モードで始め、価値の高い大きな仕事を調べて順位を付ける。結果のうちどれを進めるかは、番号を返信して自分で選ぶ。プランは Max / Ultra / Team（Premium seats）で、Pro と Enterprise は対象外 — cmd-167
+- リポジトリごとの月間支出上限: Code Review と PR Steward で別。全リポジトリ共通の既定値より、個別の上限が優先される。毎月 1 日（UTC）にリセット。スキップ時のコメントは `monthly spend limit for this repository is used up` — ext-345 / ext-244 / bp-132
+- mod でシェルコマンドを止める hook は、matcher に `'Bash'` と `'Monitor'` を並べる（Windows や PowerShell ツールが有効なら `'PowerShell'` も）— ext-346
+- Desktop の Code タブのローカルセッションでは、`OTEL_RESOURCE_ATTRIBUTES` と `OTEL_SERVICE_NAME` は MDM ポリシーか管理設定ファイルの `env` ブロックだけが反映される（`policyHelper` なし、Desktop v4.20458.0+）— ses-358
+- macOS・Linux・WSL の Claude のシェルの `grep`（組み込みの `ugrep`）は、再帰検索でバイナリと gitignore 対象を除く。含めるには `command grep -ra` — tool-143
+- Verified でない組織は、フックやローカル MCP サーバーを含むプラグインをディレクトリに提出できない — ext-347
+- `desktopSessionCleanupPeriodDays` は Code タブのトランスクリプトだけが対象（Cowork は別扱い）。この上限と `cleanupPeriodDays` の両方より古いものが削除される — mem-110
+- クラウド環境（Limited）で `go get` が失敗するときは、ホストを **Allowed domains** と `GOPRIVATE` の両方に加える — ses-359
+- `CLAUDE_CODE_SKIP_PROMPT_HISTORY` の対象は「対話・`-p`・Agent SDK のセッション」。デバッグログなど一部のセッションファイルは保存される。`persistSession: false` は TypeScript の Agent SDK — mem-090
+- カスタム分類器の `model` にファミリー名を書いたときの説明から「最新モデル」が消え、「モデル・コスト・答えが PR なしで変わりうる」になった — ext-308
