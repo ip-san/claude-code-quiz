@@ -2,7 +2,7 @@
 
 <img src="build/icon.svg" alt="Claude Code Quiz" width="64" height="64">
 
-Claude Code の機能と使い方を **1399問のクイズ** で学ぶアプリ。スマホでもPCでも。
+Claude Code の機能と使い方を **1409問のクイズ** で学ぶアプリ。スマホでもPCでも。
 
 **今すぐ試す（ブラウザ版）:** https://ip-san.github.io/claude-code-quiz/
 
@@ -94,12 +94,12 @@ Claude Code を導入しても、チームが使いこなせなければ投資�
 | 読んでから解く | 解説を先に読んでからクイズに挑戦（初心者向け） |
 | 実践シナリオ | 実務シナリオに沿ってClaude Codeを学ぶ |
 
-### 9つのカテゴリ（1399問）
+### 9つのカテゴリ（1409問）
 
 | カテゴリ | 問題数 | 内容 |
 |---------|--------|------|
 | Memory | 112問 | CLAUDE.md、@import、メモリシステム |
-| Skills | 109問 | カスタムスキル、スラッシュコマンド |
+| Skills | 119問 | カスタムスキル、スラッシュコマンド |
 | Tools | 134問 | Read, Edit, Bash, Glob, Grep |
 | Commands | 154問 | CLI コマンド、フラグ |
 | Extensions | 329問 | MCP、Hooks、サブエージェント、プラグイン |

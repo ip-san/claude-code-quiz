@@ -140,23 +140,28 @@ function stats() {
   })
 }
 
+// URL 由来スラッグと DOC_PAGES の name が異なるページは alias で同一視する
+// （例: platform.claude.com の agent-sdk/overview ↔ DOC_PAGES の agent-sdk-overview）
+const PAGE_ALIASES = {
+  'agent-sdk/overview': 'agent-sdk-overview',
+  'agents-and-tools/agent-skills/best-practices': 'agent-skills-best-practices',
+}
+
+function pageNameFromUrl(url) {
+  const slug = url.replace(/.*docs\/(?:en|ja)\//, '').replace(/[#?].*/, '')
+  return PAGE_ALIASES[slug] ?? slug.replaceAll('/', '-')
+}
+
 // === Coverage by doc page ===
 async function coverage() {
   const data = loadQuizzes()
   const quizzes = data.quizzes
 
   // Count questions per doc page from referenceUrl
-  // URL 由来スラッグと DOC_PAGES の name が異なるページは alias で同一視する
-  // （例: platform.claude.com の agent-sdk/overview ↔ DOC_PAGES の agent-sdk-overview）
-  const PAGE_ALIASES = {
-    'agent-sdk/overview': 'agent-sdk-overview',
-    'agents-and-tools/agent-skills/best-practices': 'agent-skills-best-practices',
-  }
   const pages = {}
   quizzes.forEach((q) => {
     if (q.referenceUrl) {
-      const slug = q.referenceUrl.replace(/.*docs\/(?:en|ja)\//, '').replace(/#.*/, '')
-      const page = PAGE_ALIASES[slug] ?? slug.replaceAll('/', '-')
+      const page = pageNameFromUrl(q.referenceUrl)
       pages[page] = (pages[page] || 0) + 1
     }
   })
@@ -463,6 +468,35 @@ function mergeProposals() {
   for (const line of [...appended, ...newSections]) console.log(line)
 }
 
+// 見出し → アンカー（ドットはハイフンになる。例: AGENTS.md → agents-md）
+function headingSlug(title) {
+  return title
+    .toLowerCase()
+    .replace(/[`'’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+// h2 見出しごとに、配下の小見出し（h3 以下）のアンカーを集める
+function headingSlugsBySection(pagePath) {
+  const bySection = new Map()
+  if (!existsSync(pagePath)) return bySection
+  let current = null
+  let inFence = false
+  for (const line of readFileSync(pagePath, 'utf8').split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
+    const m = inFence ? null : line.match(/^(#{2,6})\s+(.+?)\s*$/)
+    if (!m) continue
+    if (m[1].length === 2) {
+      current = [headingSlug(m[2])]
+      bySection.set(m[2], current)
+    } else {
+      current?.push(headingSlug(m[2]))
+    }
+  }
+  return bySection
+}
+
 // === Section-Level Coverage ===
 function sectionCoverage() {
   const data = loadQuizzes()
@@ -490,11 +524,8 @@ function sectionCoverage() {
     const sections = JSON.parse(readFileSync(indexPath, 'utf8'))
 
     // Questions referencing this page
-    const pageQuestions = quizzes.filter((q) => {
-      if (!q.referenceUrl) return false
-      const m = q.referenceUrl.match(/\/docs\/en\/([^#?]+)/)
-      return m && m[1] === page
-    })
+    const pageQuestions = quizzes.filter((q) => q.referenceUrl && pageNameFromUrl(q.referenceUrl) === page)
+    const childSlugs = headingSlugsBySection(resolve(sectionsDir, '..', `${page}.md`))
 
     // Anchor-based coverage
     const anchoredSlugs = new Set()
@@ -509,7 +540,9 @@ function sectionCoverage() {
     const sectionResults = sections
       .filter((s) => !EXCLUDE_SLUGS.has(s.slug))
       .map((section) => {
-        const hasAnchoredQ = anchoredSlugs.has(section.slug)
+        const hasAnchoredQ =
+          anchoredSlugs.has(section.slug) ||
+          (childSlugs.get(section.title) ?? []).some((slug) => anchoredSlugs.has(slug))
 
         const titleWords = section.title
           .toLowerCase()

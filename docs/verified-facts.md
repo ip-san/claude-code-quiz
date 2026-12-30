@@ -708,3 +708,11 @@
 - agent-skills-best-practices の参照先は `platform.claude.com/docs/ja/agents-and-tools/agent-skills/best-practices`（`code.claude.com` ではない）
 - スキルの `$1` は引数がないと文字どおり残り、名前付きの `$issue` は空文字になる（skills#available-string-substitutions）
 - バックグラウンドで動くフォークしたスキルの編集は `/rewind` で戻らない（skills#run-skills-in-a-subagent、checkpointing）
+
+## 2026-12-30 quality-loop（skills の未出題の節から 10 問追加）
+
+- スキルの `paths` のパターンは、プライマリ作業ディレクトリからの相対パス（skills#skill-paths-dont-match）
+- 個人・プロジェクトのスキルは、frontmatter の `name` を設定してもディレクトリ名で呼び出せる（skills#how-a-skill-gets-its-command-name）
+- 名前付きサブエージェントがチームメイトとして起動するのを止めるには `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` を `0` にする。設定ファイルの `env` は保存時に実行中のセッションへ反映される（agent-teams#claude-spawns-teammates-instead-of-subagents）
+- 独立した 15 タスクならチームメイト 3 人が出発点。1 人あたり 5〜6 タスクが目安（agent-teams）
+- 時間で古くなる情報は本文に書かず、現行の方法と「Old patterns」の節に分ける。悪い例は日付で分岐する書き方（agent-skills-best-practices。ローカルの取得結果は例のコードブロックが落ちるため、公式ページの例文で確認）
